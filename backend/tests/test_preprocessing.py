@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from app.preprocessing import validate_cube
+
 from app.preprocessing import (
     get_spectral_summary,
     normalize_cube,
@@ -78,6 +80,13 @@ class TestSpectralSummary(unittest.TestCase):
     def test_rejects_non_three_dimensional_input(self):
         with self.assertRaisesRegex(ValueError, "shape"):
             get_spectral_summary(np.ones((3, 3)))
+
+    def test_rejects_non_finite_values(self):
+        cube = np.ones((2, 2, 2))
+        cube[0, 0, 0] = np.nan
+
+        with self.assertRaisesRegex(ValueError, "NaN or infinite"):
+            get_spectral_summary(cube)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,29 @@
 
 import numpy as np
 
+def validate_cube(cube: np.ndarray) -> dict:
+    """Validate a hyperspectral cube and return basic quality information."""
+
+    if not isinstance(cube, np.ndarray):
+        raise TypeError("Input must be a NumPy array.")
+
+    if cube.ndim != 3:
+        raise ValueError("Expected cube with shape [H, W, B].")
+
+    if any(size == 0 for size in cube.shape):
+        raise ValueError("Cube dimensions cannot be empty.")
+
+    if not np.all(np.isfinite(cube)):
+        raise ValueError("Cube contains NaN or infinite values.")
+
+    return {
+        "is_valid": True,
+        "height": int(cube.shape[0]),
+        "width": int(cube.shape[1]),
+        "band_count": int(cube.shape[2]),
+        "total_values": int(cube.size),
+        "data_type": str(cube.dtype),
+    }
 
 def normalize_cube(cube: np.ndarray) -> np.ndarray:
     """Normalize hyperspectral reflectance values to [0, 1]."""
